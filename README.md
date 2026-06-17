@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Liyu Outfit
 
-## Getting Started
+Storefront + admin dashboard for Liyu Outfit — authentic Habesha dresses and
+outfits for men, women and kids. Built with Next.js (App Router, TypeScript),
+Tailwind CSS and Supabase (Postgres, Auth, Storage).
 
-First, run the development server:
+## One-time setup
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+`.env.local` already contains the Supabase project URL/anon key and the
+Telegram contact handle. Update `NEXT_PUBLIC_TELEGRAM_USERNAME` /
+`NEXT_PUBLIC_TELEGRAM_CHANNEL` in `.env.local` if those ever change.
+
+### 3. Run the database schema
+
+Open the Supabase project's **SQL Editor** and run the contents of
+[`supabase/schema.sql`](./supabase/schema.sql). It creates the `products` and
+`orders` tables, row-level security policies, and the public `product-images`
+storage bucket. The script is idempotent — safe to re-run.
+
+### 4. Create an admin login
+
+In the Supabase dashboard: **Authentication → Users → Add user**, create an
+email/password user for your friend. That email/password is what's used to
+sign in at `/admin/login`. (Public sign-up is not exposed anywhere in the
+app — admin accounts are created manually in Supabase.)
+
+### 5. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Storefront: http://localhost:3000
+- Admin: http://localhost:3000/admin/login
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/(site)` — public storefront (home, category browsing, ordering)
+- `src/app/admin` — admin login + protected dashboard (products, orders)
+- `src/proxy.ts` — Next.js 16's replacement for `middleware.ts`; refreshes
+  the Supabase session and gates `/admin/*` routes to signed-in users
+- `src/lib/supabase` — browser/server Supabase client factories
+- `src/lib/i18n` — English/Amharic translations + language context
+- `supabase/schema.sql` — full database schema, RLS policies, storage bucket
 
-## Learn More
+## Notes
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Orders are stored in Supabase only — there is no outgoing email
+  notification. Your friend checks new orders in the admin **Orders** tab.
+- Product photos are uploaded through the admin **Add/Edit product** form
+  directly to Supabase Storage (`product-images` bucket, public read).
+- The floating Telegram button (bottom-right) links to the handle configured
+  in `NEXT_PUBLIC_TELEGRAM_USERNAME`.
