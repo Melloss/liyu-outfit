@@ -1,11 +1,12 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { ORDER_STATUSES } from "@/lib/constants";
 import { CopyButton } from "@/components/admin/CopyButton";
+import { OrderFormModal } from "@/components/admin/OrderFormModal";
 import type { Order, OrderStatus } from "@/lib/types";
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
@@ -19,24 +20,28 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    createClient()
+  async function loadOrders() {
+    setLoading(true);
+    const supabase = createClient();
+    const { data, error } = await supabase
       .from("orders")
       .select("*")
-      .order("created_at", { ascending: false })
-      .then(({ data, error }) => {
-        if (cancelled) return;
-        if (!error && data) setOrders(data as Order[]);
-        setLoading(false);
-      });
+      .order("created_at", { ascending: false });
 
-    return () => {
-      cancelled = true;
-    };
+    if (!error && data) setOrders(data as Order[]);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadOrders();
   }, []);
+
+  function handleSaved() {
+    setFormOpen(false);
+    loadOrders();
+  }
 
   async function handleStatusChange(order: Order, status: OrderStatus) {
     const supabase = createClient();
@@ -87,10 +92,22 @@ export default function AdminOrdersPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold text-teal-900">Orders</h1>
-      <p className="mt-1 text-sm text-teal-500">
-        Requests submitted through the storefront order form.
-      </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-semibold text-teal-900">Orders</h1>
+          <p className="mt-1 text-sm text-teal-500">
+            Requests submitted through the storefront order form.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setFormOpen(true)}
+          className="flex w-full items-center justify-center gap-1.5 rounded-full bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 sm:w-auto"
+        >
+          <Plus className="h-4 w-4" />
+          Add order
+        </button>
+      </div>
 
       {loading ? (
         <p className="mt-6 rounded-2xl border border-teal-100 bg-white p-8 text-center text-sm text-teal-400">
@@ -255,6 +272,10 @@ export default function AdminOrdersPage() {
             </table>
           </div>
         </>
+      )}
+
+      {formOpen && (
+        <OrderFormModal onClose={() => setFormOpen(false)} onSaved={handleSaved} />
       )}
     </div>
   );

@@ -19,6 +19,9 @@ export const ORDER_STATUSES: OrderStatus[] = [
 
 export const PRODUCT_IMAGE_BUCKET = "product-images";
 
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://liyu-outfit.store";
+
 export const TELEGRAM_USERNAME =
   process.env.NEXT_PUBLIC_TELEGRAM_USERNAME ?? "Liyu_2119";
 
