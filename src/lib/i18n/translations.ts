@@ -123,11 +123,11 @@ export const translations = {
   am: {
     nav: {
       home: "መነሻ",
-      men: "ወንዶች",
-      women: "ሴቶች",
-      kids: "ህፃናት",
-      couples: "ጥንዶች",
-      wedding: "ሰርግ",
+      men: "የወንዶች",
+      women: "የሴቶች",
+      kids: "የህፃናት",
+      couples: "የጥንዶች",
+      wedding: "የሰርግ",
       about: "ስለ እኛ",
       admin: "አስተዳዳሪ",
     },
